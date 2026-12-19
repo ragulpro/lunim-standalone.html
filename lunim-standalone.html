@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LUNIM — AI Opportunity Explorer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0f24;--panel:#111835;--panel2:#161f45;--line:#27305c;--tx:#e8ecff;--mut:#9aa6d6;--pu:#8b5cf6;--cy:#22d3ee;--ai:#8b5cf6;--ux:#22d3ee;--au:#f59e0b;--pl:#34d399;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;height:100%}
+.app.col{grid-template-columns:68px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;padding:6px 8px 14px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--pu),var(--cy));display:grid;place-items:center;font-style:normal;flex:none}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;min-height:44px;border:0;background:none;border-radius:10px;color:var(--mut);text-align:left;white-space:nowrap}
+.nav:hover{background:var(--panel2);color:var(--tx)}
+.nav.on{background:linear-gradient(90deg,rgba(139,92,246,.3),rgba(34,211,238,.12));color:#fff}
+.col .nav span,.col .logo span{display:none}
+.main{display:flex;flex-direction:column;min-width:0;height:100%;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);min-height:60px}
+header h1{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--au);color:var(--au);white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.view{display:none;flex:1;min-height:0;overflow:auto;padding:16px 18px}
+.view.on{display:block}
+#v-explorer.on{display:grid;grid-template-columns:1fr 380px;gap:16px;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.gwrap{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+#cy{flex:1;min-height:320px;background:radial-gradient(circle at 50% 40%,#18214a,var(--panel))}
+.tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.tip{position:absolute;left:10px;top:10px;max-width:60%;background:rgba(10,15,36,.92);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:none;z-index:2;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--mut)}
+.chip.on{background:var(--pu);border-color:var(--pu);color:#fff}
+.opp{cursor:pointer;display:block;width:100%;text-align:left;margin-bottom:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.opp.on{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy)}
+.opp h3{margin:6px 0 4px;font-size:15px}
+.opp p{margin:0;color:var(--mut);font-size:13px}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;color:#0a0f24;font-weight:600}
+.pri{float:right;font-size:12px;color:var(--mut)}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.btn.p{background:linear-gradient(90deg,var(--pu),#6d5cf0);border:0;color:#fff;font-weight:600}
+.btn:disabled{opacity:.6}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cy);outline-offset:1px}
+.err{color:#fb7185;font-size:13px;min-height:18px}
+.form{max-width:680px}
+.dl h4{margin:14px 0 4px;color:var(--cy);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.dl p,.dl li{margin:0;color:#cfd6ff;font-size:14px}
+.dl ul{margin:0;padding-left:18px}
+.ph{border-left:3px solid var(--pu);padding-left:12px;margin:10px 0}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--cy);padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90vw}
+.load{display:none;align-items:center;gap:10px;margin-top:14px;color:var(--cy)}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--cy);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.bnav,.back,.fbtn{display:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media(max-width:1023px){#v-explorer.on{grid-template-columns:1fr 320px}}
+@media(max-width:899px){
+.app{grid-template-columns:1fr!important}
+aside,.hide-m{display:none}
+header{padding:10px 12px}
+.view{padding:12px;padding-bottom:84px}
+#v-explorer.on{display:flex;flex-direction:column;overflow:auto}
+#cy{min-height:340px;height:48vh}
+.gwrap{flex:none}
+.side{overflow:visible}
+.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));z-index:20}
+.bnav button{flex:1;min-height:52px;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px}
+.bnav button.on{color:var(--cy)}
+.fbtn{display:inline-block}
+.filters{display:none}.filters.open{display:flex}
+#detailBox{display:none;position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#detailBox.open{display:block}
+.back{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.toast{bottom:80px}
+}
+@media(min-width:900px){.filters{display:flex!important}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+
+.badge.ok{border-color:var(--pl);color:var(--pl)}
+.mut{color:var(--mut);font-size:13px}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.card,.opp,.chip,.btn{transition:border-color .2s,background .2s}
+.view.on{animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside>
+<div class="logo"><i>◆</i><span>LUNIM</span></div>
+<button class="nav on" data-nav="explorer">◎<span>Opportunity Explorer</span></button>
+<button class="nav" data-nav="overview">▦<span>Overview</span></button>
+<button class="nav" data-nav="analysis">✦<span>New Analysis</span></button>
+<button class="nav" data-nav="saved">★<span>Saved Opportunities</span></button>
+<button class="nav" data-nav="history">↺<span>Analysis History</span></button>
+<button class="nav" data-nav="settings">⚙<span>Settings</span></button>
+<div style="flex:1"></div>
+<button class="nav" id="collapse">«<span>Collapse</span></button>
+</aside>
+<div class="main">
+<header>
+<h1 id="title">Opportunity Explorer</h1>
+<span class="badge" id="mode">Checking API…</span>
+<button class="ib" id="newBtn" aria-label="New analysis">＋</button>
+</header>
+
+<section class="view on" id="v-explorer">
+<div class="card gwrap">
+<div class="tip" id="tip"></div>
+<div class="tools">
+<button class="ib" id="zi" aria-label="Zoom in">＋</button>
+<button class="ib" id="zo" aria-label="Zoom out">−</button>
+<button class="ib" id="zr" aria-label="Reset graph">⟲</button>
+</div>
+<div id="cy"></div>
+<div class="legend"><span><i class="dot" style="background:var(--ai)"></i>AI</span><span><i class="dot" style="background:var(--ux)"></i>UX/UI</span><span><i class="dot" style="background:var(--au)"></i>Automation</span><span><i class="dot" style="background:var(--pl)"></i>Platform</span></div>
+</div>
+<div class="side">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong id="ctx">Opportunities</strong><button class="btn fbtn" id="ft">Filters</button></div>
+<div class="chips filters" id="chips" style="margin-top:10px"></div>
+</div>
+<div id="cards"></div>
+</div>
+</section>
+<div id="detailBox"><button class="btn back" id="back">← Back to graph</button><div class="card dl" id="detail"></div></div>
+
+<section class="view" id="v-overview"><div id="ov"></div></section>
+
+<section class="view" id="v-analysis">
+<form class="card form" id="form" novalidate>
+<strong>Describe your business</strong>
+<div class="chips" id="ex" style="margin-top:10px"></div>
+<label for="f1">Business idea *</label><textarea id="f1" rows="2" maxlength="400"></textarea>
+<label for="f2">Industry *</label><select id="f2"><option value="">Select…</option><option>Healthcare</option><option>Education</option><option>Retail</option><option>Customer support</option><option>Logistics</option><option>Finance</option><option>Other</option></select>
+<label for="f3">Target audience *</label><input id="f3" maxlength="150">
+<label for="f4">Main business challenge *</label><textarea id="f4" rows="2" maxlength="400"></textarea>
+<label for="f5">Additional context (optional)</label><textarea id="f5" rows="2" maxlength="400"></textarea>
+<div class="err" id="err" role="alert"></div><button type="button" class="btn" id="retry" style="display:none;margin-bottom:10px">↻ Retry analysis</button>
+<button class="btn p" id="go" type="submit">Analyse opportunities</button>
+<div class="load" id="load"><span class="spin"></span><span id="ltxt">Analysing…</span></div>
+</form>
+</section>
+
+<section class="view" id="v-saved"><div class="chips" style="margin-bottom:12px"><input id="sq" type="search" placeholder="Search saved opportunities" aria-label="Search saved" style="flex:1;min-width:200px;width:auto"><select id="sc" aria-label="Filter by category" style="width:auto"><option value="all">All categories</option><option value="ai">AI</option><option value="ux">UX/UI</option><option value="au">Automation</option><option value="pl">Platform</option></select></div><div id="sv"></div></section>
+<section class="view" id="v-history"><div id="hs"></div></section>
+<section class="view" id="v-settings">
+<div class="card form dl">
+<strong>AI mode</strong>
+<p style="margin-top:8px">With a valid <code>ANTHROPIC_API_KEY</code> on the server, analyses are generated by Claude through <code>/api/analyze</code>. Without a key the app runs in a clearly labelled <b>demo mode</b> that uses a rule-based generator and is not AI.</p>
+<ul><li>The key lives only in the server <code>.env</code> file, never in the browser.</li><li>If a live request fails you get an error and a Retry button; the app never silently substitutes demo data.</li></ul>
+<h4>Local data</h4>
+<p>Saved items and history live in this browser only and can be lost if storage is cleared.</p>
+<p style="margin-top:12px"><button class="btn" id="clr">Clear saved &amp; history</button></p>
+</div>
+</section>
+</div>
+</div>
+<nav class="bnav">
+<button data-nav="explorer" class="on">◎Explorer</button><button data-nav="analysis">✦New</button><button data-nav="saved">★Saved</button><button data-nav="history">↺History</button><button data-nav="settings">⚙More</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={ai:['AI Solution','#8b5cf6'],ux:['UX/UI','#22d3ee'],au:['Automation','#f59e0b'],pl:['Digital Platform','#34d399']};
+const EXAMPLES={Healthcare:['Patient booking and follow-up service for small clinics','Healthcare','Patients and clinic staff','Missed appointments and heavy admin work'],Education:['Online learning platform for adult upskilling','Education','Working professionals','Low course completion and little personalisation'],Retail:['Local retail brand moving into online sales','Retail','Shoppers aged 25-45','Abandoned carts and manual stock updates'],'Customer support':['Support platform for growing SaaS companies','Customer support','Support agents and customers','Repetitive tickets and slow response times'],Logistics:['Delivery coordination service for regional carriers','Logistics','Dispatchers and drivers','Manual routing and poor shipment visibility']};
+let S={opps:[],sel:null,filter:'all',idea:null,demo:true,saved:[],hist:[]},cy;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+S.saved=store.get('lx_saved',[]);S.hist=store.get('lx_hist',[]);
+const mob=()=>matchMedia('(max-width:899px)').matches;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)}
+
+/* ---- analysis (demo generator) ---- */
+function generate(i){
+ const ind=i.industry.toLowerCase(),a=i.audience,c=i.challenge,b=i.idea;
+ const kw=(r)=>r.test((i.idea+' '+i.challenge+' '+i.context).toLowerCase());
+ const data=kw(/data|report|insight|analytic/)?'analytics':'usage';
+ const O=(id,cat,name,desc,value,benefit,cx,pri,problem,solution,tech,mvp,next)=>({id,cat,name,desc,value,benefit,cx,pri,problem,solution,users:a,tech,mvp,next});
+ return [
+ O('o1','ai',`AI Assistant for ${i.industry}`,`A conversational assistant that answers common questions for ${a}.`,'Reduces repetitive manual handling','Faster answers at any hour','Medium','High',`"${c}" consumes team time on repeat requests.`,`A guided AI assistant grounded in your own FAQs and policies, with human hand-off.`,'LLM API, retrieval over your documents, chat UI','One assistant covering the top 10 questions','Collect real questions; draft answer set; test with 5 users'),
+ O('o2','ai',`Smart Triage & Recommendations`,`Classifies requests and suggests the next best action.`,'Better prioritisation of effort','Relevant guidance sooner','High','Medium',`Staff lack a quick way to sort and prioritise incoming work.`,`A classifier that labels and routes items, always with human review.`,'LLM or classifier, rules engine, audit log','Label and route one request type','Export 100 past cases; define labels; measure agreement'),
+ O('o3','ux',`Redesigned ${i.industry} User Journey`,`Research-led redesign of the key journey for ${a}.`,'Fewer drop-offs and support contacts','Clearer, less effortful flows','Low','High',`Users likely struggle with parts of the journey linked to: ${c}.`,`Map the journey, find friction, prototype simplified flows and test them.`,'Figma, usability testing, analytics','Clickable prototype of the top journey','Interview 5 users; map journey; prioritise friction points'),
+ O('o4','ux',`Guided Onboarding & Accessibility`,`First-use experience that builds confidence and works for everyone.`,'Higher activation','Quicker time to first success','Low','Medium',`New users may not see the value of "${b}" quickly.`,`Short guided steps, plain language, WCAG-minded design.`,'Design system, accessible components','3-step onboarding prototype','Define first-success moment; write copy; test on mobile'),
+ O('o5','au',`Workflow Automation`,`Automates repetitive back-office steps.`,'Saves staff hours','Quicker turnarounds','Medium','High',`Manual steps behind "${c}" create delays and errors.`,`Automate hand-offs, reminders and status updates between steps.`,'Workflow engine or Zapier/Make, webhooks','Automate one high-volume workflow','Document current process; pick one flow; build and monitor'),
+ O('o6','au',`Systems Integration Layer`,`Connects the tools the team already uses.`,'Single source of truth','Consistent information','High','Medium',`Information is probably spread across separate tools.`,`Integrate key tools through APIs so data syncs once.`,'REST APIs, middleware, secure auth','Sync two core systems one-way','Inventory tools; check API access; define data owner'),
+ O('o7','pl',`${i.industry} Web Application`,`A focused web app delivering the core service of "${b}".`,'Scalable digital delivery','Self-service access anywhere','Medium','High',`The idea needs a dependable digital front door.`,`A responsive web app with accounts, the core workflow and an admin view.`,'Web framework, database, authentication','Core flow for one user type','Write user stories; choose stack; build thin slice'),
+ O('o8','pl',`Insights Dashboard`,`Shows ${data==='analytics'?'the metrics you mentioned':'usage and outcomes'} in one place.`,'Evidence for decisions','Transparency on progress','Medium','Low',`Without measurement it is hard to know whether ${ind} changes help.`,`A dashboard of agreed measures with simple trend views.`,'Charts library, event tracking, database','3 key metrics on one page','Agree success measures; add tracking; build first charts')];
+}
+function roadmap(o){if(o.roadmap&&o.roadmap.length)return o.roadmap.map(p=>[p.title,p.tasks]);return [['Phase 1 — Discovery & validation',[`Interview ${o.users} about: ${o.problem}`,'Define success measures and constraints (High)','Confirm data and system access (Medium)']],['Phase 2 — UX/UI design & prototyping',['Map the user journey and key screens (High)','Build a clickable prototype (High)','Usability-test and refine (Medium)']],['Phase 3 — MVP development',[`Build: ${o.mvp} (High)`,`Set up: ${o.tech} (Medium)`,'Add basic monitoring and feedback capture (Low)']],['Phase 4 — Testing & improvement',['Pilot with a small group (High)','Review feedback and measures (Medium)','Plan the next iteration (Low)']]]}
+
+/* ---- graph ---- */
+function initGraph(){
+ cy=cytoscape({container:$('#cy'),minZoom:.4,maxZoom:2.5,wheelSensitivity:.3,elements:[],style:[
+ {selector:'node',style:{label:'data(label)','font-size':11,color:'#e8ecff','text-wrap':'wrap','text-max-width':90,'text-valign':'bottom','text-margin-y':6,'background-color':'data(color)',width:34,height:34,'border-width':2,'border-color':'#0a0f24'}},
+ {selector:'node.c',style:{width:56,height:56,'font-size':12,'font-weight':700,'border-color':'#fff'}},
+ {selector:'edge',style:{width:1.5,'line-color':'#3a4580','curve-style':'bezier',opacity:.8}},
+ {selector:'node:selected',style:{'border-width':4,'border-color':'#fff',width:46,height:46}},
+ {selector:'.dim',style:{opacity:.25}}]});
+ cy.on('tap','node',e=>{const n=e.target;if(n.hasClass('c'))return;choose(n.id())});
+ cy.on('tap',e=>{if(e.target===cy){cy.elements().removeClass('dim')}});
+ cy.on('mouseover','node',e=>{const d=e.target.data(),t=$('#tip');t.style.display='block';t.textContent=d.tip});
+ cy.on('mouseout','node',()=>$('#tip').style.display='none');
+ $('#zi').onclick=()=>cy.zoom({level:cy.zoom()*1.25,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
+ $('#zo').onclick=()=>cy.zoom({level:cy.zoom()/1.25,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
+ $('#zr').onclick=()=>{cy.elements().removeClass('dim');cy.fit(undefined,30)};
+}
+function draw(){
+ const list=S.opps.filter(o=>S.filter==='all'||o.cat===S.filter);
+ const els=[{data:{id:'root',label:S.idea.short,color:'#4c5bd4',tip:S.idea.idea},classes:'c'}];
+ list.forEach(o=>{els.push({data:{id:o.id,label:o.name,color:CATS[o.cat][1],tip:`${CATS[o.cat][0]} · ${o.cx} complexity`}});els.push({data:{id:'e'+o.id,source:'root',target:o.id}})});
+ const byc={};list.forEach(o=>(byc[o.cat]=byc[o.cat]||[]).push(o));
+ const ids=new Set(list.map(o=>o.id)),seen=new Set();
+ list.forEach(o=>(o.rel||[]).forEach(t=>{const k=[o.id,t].sort().join('-');if(ids.has(t)&&!seen.has(k)){seen.add(k);els.push({data:{id:'x'+k,source:o.id,target:t}})}}));
+ if(!seen.size)Object.values(byc).forEach(a=>{for(let k=1;k<a.length;k++)els.push({data:{id:'x'+a[k].id,source:a[0].id,target:a[k].id}})});
+ cy.elements().remove();cy.add(els);
+ cy.layout({name:'concentric',concentric:n=>n.hasClass('c')?2:1,levelWidth:()=>1,minNodeSpacing:46,animate:false,padding:30}).run();
+ cy.fit(undefined,30);
+ if(S.sel&&cy.getElementById(S.sel).length)cy.getElementById(S.sel).select();
+}
+
+/* ---- ui ---- */
+function renderChips(){
+ $('#chips').innerHTML=[['all','All'],...Object.entries(CATS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+ $$('#chips .chip').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;S.sel=null;renderChips();draw();renderCards();renderDetail()});
+}
+function cardHTML(o){return `<button class="opp ${S.sel===o.id?'on':''}" data-id="${o.id}"><span class="pri">${o.pri} priority</span><span class="tag" style="background:${CATS[o.cat][1]}">${CATS[o.cat][0]}</span><h3>${esc(o.name)}</h3><p>${esc(o.desc)}</p><p style="margin-top:6px"><b>Value:</b> ${esc(o.value)} · <b>Complexity:</b> ${o.cx}</p></button>`}
+function renderCards(){
+ const l=S.opps.filter(o=>S.filter==='all'||o.cat===S.filter);
+ $('#cards').innerHTML=l.length?l.map(cardHTML).join(''):'<div class="empty card">No opportunities in this category.</div>';
+ $$('#cards .opp').forEach(b=>b.onclick=()=>choose(b.dataset.id,true));
+ $('#ctx').textContent=`${l.length} opportunities · ${S.idea.short} · ${S.mode==='live'?'Claude analysis':'demo data'}`;
+}
+function choose(id,fromCard){
+ S.sel=id;cy.elements().unselect();const n=cy.getElementById(id);
+ if(n.length){n.select();cy.elements().addClass('dim');n.closedNeighborhood().removeClass('dim')}
+ renderCards();renderDetail();if(mob())$('#detailBox').classList.add('open');
+}
+function renderDetail(){
+ const o=S.opps.find(x=>x.id===S.sel),el=$('#detail');
+ if(!o){el.innerHTML='<div class="empty">Select a node or card to see its details, MVP and roadmap.</div>';return}
+ const sv=S.saved.some(s=>s.id===o.id&&s.idea===S.idea.idea);
+ el.innerHTML=`<span class="tag" style="background:${CATS[o.cat][1]}">${CATS[o.cat][0]}</span><h2 style="margin:8px 0 2px;font-size:18px">${esc(o.name)}</h2><span class="pri" style="float:none">${o.pri} priority · ${o.cx} difficulty</span>
+ <h4>Problem addressed</h4><p>${esc(o.problem)}</p><h4>Proposed solution</h4><p>${esc(o.solution)}</p><h4>Target users</h4><p>${esc(o.users)}</p>
+ <h4>Expected benefits</h4><p>${esc(o.value)}; ${esc(o.benefit.toLowerCase())}. <i>Hypotheses to validate, not measured results.</i></p><h4>Required technology</h4><p>${esc(o.tech)}</p><h4>Recommended MVP</h4><p>${esc(o.mvp)}</p>
+ <h4>Next steps</h4><ul>${(Array.isArray(o.next)?o.next:String(o.next).split(';')).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ul>
+ <h4>Implementation roadmap</h4>${roadmap(o).map(([t,a])=>`<div class="ph"><b>${t}</b><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+ <p style="margin-top:14px"><button class="btn p" id="sv1">${sv?'Remove from saved':'★ Save opportunity'}</button></p>`;
+ $('#sv1').onclick=()=>{const k=s=>s.id===o.id&&s.idea===S.idea.idea;if(S.saved.some(k)){S.saved=S.saved.filter(s=>!k(s));toast('Removed from saved')}else{S.saved.unshift({...o,idea:S.idea.idea,short:S.idea.short});toast('Saved to this browser')}store.set('lx_saved',S.saved);renderDetail();renderSaved()};
+ const mount=mob()?$('#detailBox'):null;
+}
+function renderSaved(){
+ const q=($('#sq').value||'').toLowerCase(),f=$('#sc').value;
+ const l=S.saved.map((o,i)=>({o,i})).filter(({o})=>(f==='all'||o.cat===f)&&(o.name+' '+o.desc+' '+o.short).toLowerCase().includes(q));
+ $('#sv').innerHTML=l.length?`<div class="grid2">${l.map(({o,i})=>`<div class="card"><span class="tag" style="background:${CATS[o.cat][1]}">${CATS[o.cat][0]}</span><h3 style="margin:8px 0 4px;font-size:15px">${esc(o.name)}</h3><p class="mut" style="margin:0">${esc(o.desc)}</p><p class="mut">From: ${esc(o.short)}</p><button class="btn" data-rm="${i}">Remove</button></div>`).join('')}</div>`:`<div class="empty card">${S.saved.length?'No saved opportunities match your search.':'No saved opportunities yet. Save one from the explorer.'}</div>`;
+ $$('[data-rm]').forEach(b=>b.onclick=()=>{const o=S.saved[+b.dataset.rm];if(!confirm('Remove "'+o.name+'" from saved?'))return;S.saved.splice(+b.dataset.rm,1);store.set('lx_saved',S.saved);renderSaved();renderDetail();toast('Removed from saved')});
+}
+function renderHist(){
+ $('#hs').innerHTML=S.hist.length?S.hist.map((h,i)=>`<div class="card" style="margin-bottom:10px"><b>${esc(h.idea.short)}</b><p style="margin:4px 0;color:var(--mut);font-size:13px">${esc(h.idea.industry)} · ${esc(h.idea.audience)} · ${new Date(h.at).toLocaleString()} · ${h.mode==='live'?'Claude':'Demo'}</p><button class="btn" data-open="${i}">Open results</button></div>`).join(''):'<div class="empty card">No analyses yet. Run one from New Analysis.</div>';
+ $$('[data-open]').forEach(b=>b.onclick=()=>{const h=S.hist[+b.dataset.open];load(h.idea,h.opps,h.mode);go('explorer')});
+}
+function renderOverview(){
+ const n=S.opps.length,c={ai:0,ux:0,au:0,pl:0};S.opps.forEach(o=>c[o.cat]++);
+ const hi=S.opps.filter(o=>o.pri==='High'),quick=S.opps.filter(o=>o.cx==='Low'&&o.pri!=='Low'),hard=S.opps.filter(o=>o.cx==='High');
+ let a=0;const stops=Object.keys(c).map(k=>{const s=a;a+=c[k]/(n||1)*100;return `${CATS[k][1]} ${s}% ${a}%`}).join(',');
+ const st=(l,v)=>`<div class="card"><div class="mut">${l}</div><b style="font-size:26px">${v}</b></div>`,L=S.hist[0];
+ $('#ov').innerHTML=`<div class="grid2">${st('Total opportunities',n)}${st('High priority',hi.length)}${st('AI opportunities',c.ai)}${st('Automation opportunities',c.au)}${st('Saved opportunities',S.saved.length)}</div>
+ <div class="grid2" style="margin-top:12px"><div class="card"><b>Category distribution</b><div style="display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap"><div role="img" aria-label="Category distribution chart" style="width:120px;height:120px;border-radius:50%;background:conic-gradient(${stops});-webkit-mask:radial-gradient(circle,transparent 34px,#000 35px);mask:radial-gradient(circle,transparent 34px,#000 35px)"></div><div>${Object.keys(c).map(k=>`<div class="mut"><i class="dot" style="background:${CATS[k][1]}"></i>${CATS[k][0]}: ${c[k]}</div>`).join('')}</div></div></div>
+ <div class="card"><b>Latest analysis</b><p class="mut" style="margin:8px 0 0">${esc(S.idea.short)}<br>${esc(S.idea.industry)} · ${S.mode==='live'?'Claude analysis':'Demo data'}${L?'<br>'+new Date(L.at).toLocaleString():''}</p></div></div>
+ <div class="card" style="margin-top:12px"><b>Business insights</b><ul class="mut" style="padding-left:18px;margin:8px 0 0"><li>${hi.length} of ${n} opportunities are high priority${hi[0]?': start with "'+esc(hi[0].name)+'"':''}.</li><li>${quick.length?'Quick wins (low complexity): '+quick.map(o=>esc(o.name)).join(', '):'No low-complexity quick wins identified'}.</li><li>${hard.length} rated high complexity; plan these after validation.</li></ul></div>`;
+}
+function load(idea,opps,mode){S.mode=mode||'demo';S.idea=idea;S.opps=opps;S.sel=null;S.filter='all';renderChips();draw();renderCards();renderDetail();renderOverview()}
+
+/* ---- nav ---- */
+const T={explorer:'Opportunity Explorer',overview:'Overview',analysis:'New Analysis',saved:'Saved Opportunities',history:'Analysis History',settings:'Settings'};
+function go(v){
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ $$('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===v));
+ $('#title').textContent=T[v];$('#detailBox').classList.remove('open');
+ if(v==='explorer'&&cy)setTimeout(()=>{cy.resize();cy.fit(undefined,30)},50);
+ if(v==='saved')renderSaved();if(v==='history')renderHist();if(v==='overview')renderOverview();
+}
+$$('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
+$('#newBtn').onclick=()=>go('analysis');
+$('#collapse').onclick=()=>$('#app').classList.toggle('col');
+$('#ft').onclick=()=>$('#chips').classList.toggle('open');
+$('#back').onclick=()=>$('#detailBox').classList.remove('open');
+$('#clr').onclick=()=>{if(!confirm('Delete all saved opportunities and analysis history from this browser?'))return;S.saved=[];S.hist=[];store.set('lx_saved',[]);store.set('lx_hist',[]);toast('Local data cleared');renderDetail()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detailBox').classList.remove('open')});
+addEventListener('resize',()=>{if(cy)cy.resize()});
+
+/* ---- form ---- */
+$('#ex').innerHTML=Object.keys(EXAMPLES).map(k=>`<button type="button" class="chip" data-ex="${k}">${k}</button>`).join('');
+$$('[data-ex]').forEach(b=>b.onclick=()=>{const e=EXAMPLES[b.dataset.ex];$('#f1').value=e[0];$('#f2').value=e[1];$('#f3').value=e[2];$('#f4').value=e[3];$('#err').textContent=''});
+S.api={live:false};
+function setMode(t,cls){const b=$('#mode');b.textContent=t;b.className='badge '+(cls||'')}
+const LV=['Low','Medium','High'],cl=x=>String(x==null?'':x).slice(0,700);
+function clean(a){
+ if(!Array.isArray(a)||a.length<4)throw new Error('The analysis service returned an invalid response.');
+ return a.slice(0,8).map((o,i)=>({id:'o'+(i+1),cat:CATS[o.cat]?o.cat:'ai',name:cl(o.name),desc:cl(o.desc),value:cl(o.value),benefit:cl(o.benefit),cx:LV.includes(o.cx)?o.cx:'Medium',pri:LV.includes(o.pri)?o.pri:'Medium',problem:cl(o.problem),solution:cl(o.solution),users:cl(o.users),tech:cl(o.tech),mvp:cl(o.mvp),next:(Array.isArray(o.next)?o.next:[]).slice(0,6).map(cl),roadmap:(Array.isArray(o.roadmap)?o.roadmap:[]).slice(0,4).map(p=>({title:cl(p.title),tasks:(Array.isArray(p.tasks)?p.tasks:[]).slice(0,5).map(cl)})),rel:(Array.isArray(o.rel)?o.rel:[]).map(Number).filter(n=>n>=1&&n<=8&&n!==i+1).map(n=>'o'+n)}));
+}
+async function analyze(v){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),75000);
+ try{
+  const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea:v.idea,industry:v.industry,audience:v.audience,challenge:v.challenge,context:v.context}),signal:c.signal});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'The analysis service returned an error ('+r.status+').');
+  return clean(d.opportunities);
+ }catch(e){
+  if(e.name==='AbortError')throw new Error('The analysis timed out. Please retry.');
+  if(e instanceof TypeError)throw new Error('Could not reach the analysis server. Check your connection and retry.');
+  throw e;
+ }finally{clearTimeout(t)}
+}
+let lastV=null,busyIv;
+function setBusy(on){
+ $('#go').disabled=on;$('#load').style.display=on?'flex':'none';clearInterval(busyIv);
+ if(on){const st=S.api.live?['Sending your idea to Claude…','Claude is analysing opportunities…','Validating the response…','Building the graph…']:['Reading your input…','Generating demo opportunities…','Building the graph…'];let i=0;$('#ltxt').textContent=st[0];busyIv=setInterval(()=>{i=Math.min(i+1,st.length-1);$('#ltxt').textContent=st[i]},S.api.live?7000:500)}
+}
+async function run(v){
+ lastV=v;$('#err').textContent='';$('#retry').style.display='none';setBusy(true);
+ try{
+  const live=S.api.live;let opps;
+  if(live)opps=await analyze(v);else{opps=generate(v);await new Promise(r=>setTimeout(r,1200))}
+  load(v,opps,live?'live':'demo');
+  S.hist.unshift({idea:v,opps,mode:live?'live':'demo',at:Date.now()});S.hist=S.hist.slice(0,15);store.set('lx_hist',S.hist);
+  go('explorer');toast(live?'Claude analysis complete':'Demo analysis ready (not live AI)');
+ }catch(e){$('#err').textContent=e.message||'Something went wrong.';$('#retry').style.display='inline-block'}
+ finally{setBusy(false)}
+}
+$('#retry').onclick=()=>lastV&&run(lastV);
+$('#sq').oninput=renderSaved;$('#sc').onchange=renderSaved;
+$('#form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v={idea:$('#f1').value.trim(),industry:$('#f2').value,audience:$('#f3').value.trim(),challenge:$('#f4').value.trim(),context:$('#f5').value.trim()};
+ const miss=[['idea','business idea'],['industry','industry'],['audience','target audience'],['challenge','main challenge']].filter(([k])=>!v[k]).map(x=>x[1]);
+ if(miss.length)return $('#err').textContent='Please complete: '+miss.join(', ')+'.';
+ if(v.idea.length<10)return $('#err').textContent='Please describe your business idea in a little more detail.';
+ v.short=v.idea.length>34?v.idea.slice(0,32)+'…':v.idea;
+ run(v);
+});
+fetch('/api/health').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S.api.live=!!d.live;d.live?setMode('Claude API connected','ok'):setMode('Demo mode · no API key')}).catch(()=>{S.api.live=false;setMode('Server offline · demo mode')});
+
+initGraph();
+const d=EXAMPLES.Healthcare;
+const di={idea:d[0],industry:d[1],audience:d[2],challenge:d[3],context:'',short:'Sample: Clinic booking service'};
+load(di,generate(di));
+</script>
+</body>
+</html>
